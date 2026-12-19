@@ -1,0 +1,12 @@
+﻿__pycache__/
+*.py[cod]
+*.adi
+*.adif
+*.log
+award_watch_config.json
+award_watch_secrets.json
+qrz_callsign_cache.json
+build/
+dist/
+release/
+*.spec
