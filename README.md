@@ -19,12 +19,13 @@ The release is not digitally signed. Windows may identify the publisher as unkno
 - Optional automatic lookup of the callsign selected in WSJT-X.
 - Worked CQ-zone map updated from local logs, including cautiously estimated zones from eligible grid squares.
 - Optional QRZ Logbook and LoTW synchronization; credentials use Windows DPAPI for the current Windows account.
+- GitHub release checks and an optional verified installer download; upgrades retain per-user data.
 
 See [the full user guide](docs/USER-GUIDE.md) for setup, operation, limitations, troubleshooting, data storage, and uninstall instructions. [Build instructions](docs/BUILDING.md) explain how to reproduce the Windows installer.
 
 ## Privacy
 
-No account credentials, logs, caches, or station location are included in the distribution. The application stores local data in `%LOCALAPPDATA%\QSO Watch`. QRZ and LoTW credentials are encrypted using Windows DPAPI for the current Windows account. QRZ/LoTW synchronization and QRZ lookups send requests to those services; a flag image request goes to flagcdn.com. Read [the user guide](docs/USER-GUIDE.md#privacy-and-local-files) before enabling these services.
+No account credentials, logs, caches, or station location are included in the distribution. The application stores local data in `%LOCALAPPDATA%\QSO Watch`. QRZ and LoTW credentials are encrypted using Windows DPAPI for the current Windows account. QRZ/LoTW synchronization and QRZ lookups send requests to those services; a flag image request goes to flagcdn.com. By default, the app checks GitHub for a newer release at startup; this can be disabled in Settings. Read [the user guide](docs/USER-GUIDE.md#privacy-and-local-files) before enabling these services.
 
 ## License and attribution
 

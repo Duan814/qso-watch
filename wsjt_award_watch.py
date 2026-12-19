@@ -11,6 +11,7 @@ import json
 import base64
 import ctypes
 import html
+import os
 import queue
 import re
 import socket
@@ -26,6 +27,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 from qso_paths import DATA_DIR, RESOURCE_DIR
+from qso_update import VERSION, check_latest, download_installer
 from cq_zone_view import CQZoneView
 from callsign_view import CallsignView
 
@@ -49,6 +51,7 @@ DEFAULT_CONFIG = {
     "needed_callsign_prefixes": [],
     "adif_path": "qrz-logbook-sync.adi",
     "home_grid": "",
+    "check_updates": True,
     "show_only_cq": True,
     "alert_cooldown_seconds": 900,
 }
@@ -419,6 +422,8 @@ class AwardWatch(tk.Tk):
         self.mrc_dxcc_entities = load_current_dxcc_entities(DXCC_CONTINENTS_PATH, include_deleted=True)
         self.mrc_credits = confirmed_mrc_credits(APP_DIR / self.config_data["adif_path"], self.dxcc_continents)
         self.cq_map_view = None
+        self.update_in_progress = False
+        self.available_update = None
         self.current_band = ""
         self.looked_up = set()
         self.callsign_cache = load_callsign_cache()
@@ -470,12 +475,69 @@ class AwardWatch(tk.Tk):
         self.table.tag_configure("alert", background="#b91c1c", foreground="white")
         self.table.pack(fill="both", expand=True, padx=8, pady=8)
         self._build_progress_page(self.progress_page)
-        tk.Label(self, text=f"Targets: {CONFIG_PATH.name}  •  Edit it, then restart the watcher", anchor="w", fg="#9fb3c8", bg="#1f2933", padx=10, pady=4).pack(fill="x")
+        footer = tk.Frame(self, bg="#1f2933")
+        footer.pack(fill="x")
+        self.update_message = tk.StringVar(value=f"QSO Watch {VERSION}")
+        tk.Label(footer, textvariable=self.update_message, anchor="w", fg="#9fb3c8", bg="#1f2933", padx=10, pady=4).pack(side="left", fill="x", expand=True)
+        self.update_button = ttk.Button(footer, text="Check for updates", command=self.check_for_updates)
+        self.update_button.pack(side="right", padx=8, pady=3)
 
         UdpReceiver(int(self.config_data["udp_port"]), self.events).start()
         self.after(150, self.consume_events)
         if first_run:
             self.after(700, self.open_settings)
+        if self.config_data.get("check_updates", True):
+            self.after(4000, lambda: self.check_for_updates(manual=False) if self.config_data.get("check_updates", True) else None)
+
+    def check_for_updates(self, manual: bool = True) -> None:
+        """Check the official public GitHub release without blocking the GUI."""
+        if manual and self.available_update:
+            self.offer_update(self.available_update)
+            return
+        if self.update_in_progress:
+            return
+        self.update_in_progress = True
+        self.update_message.set("Checking GitHub for updates...")
+        def work():
+            try:
+                self.events.put(("update-check", check_latest(), "", manual))
+            except Exception as exc:
+                self.events.put(("update-check", None, str(exc), manual))
+        threading.Thread(target=work, daemon=True).start()
+
+    def offer_update(self, release: dict) -> None:
+        if self.update_in_progress:
+            return
+        if not messagebox.askyesno("QSO Watch update", f"QSO Watch {release['version']} is available on GitHub.\n\nDownload the Windows installer? Your settings, credentials, and logs are kept in your user data folder. You will be asked before the installer runs.\n\nThe installer is currently unsigned.", parent=self):
+            return
+        self.update_in_progress = True
+        self.update_message.set("Downloading and checking the installer...")
+        def work():
+            try:
+                path = download_installer(release, DATA_DIR / "updates")
+                self.events.put(("update-download", path, ""))
+            except Exception as exc:
+                self.events.put(("update-download", None, str(exc)))
+        threading.Thread(target=work, daemon=True).start()
+
+    def complete_update_check(self, release, error, manual):
+        self.update_in_progress = False
+        if error:
+            self.update_message.set(f"QSO Watch {VERSION} • Update check unavailable")
+            if manual:
+                messagebox.showerror("Update check", f"Could not check GitHub for an update:\n{error}", parent=self)
+        elif release:
+            self.available_update = release
+            self.update_button.configure(text="Update available")
+            self.update_message.set(f"QSO Watch {release['version']} is available on GitHub")
+            if manual:
+                self.offer_update(release)
+        else:
+            self.available_update = None
+            self.update_button.configure(text="Check for updates")
+            self.update_message.set(f"QSO Watch {VERSION} • Up to date")
+            if manual:
+                messagebox.showinfo("QSO Watch", "You have the latest published version.", parent=self)
 
     def open_cq_map(self) -> None:
         """Show the live CQ zone map inside the QSO Watch window."""
@@ -695,6 +757,8 @@ class AwardWatch(tk.Tk):
         ttk.Label(body, text="UDP port (restart QSO Watch after changing)").grid(row=19, column=0, sticky="w", pady=(5,0))
         udp_port = tk.StringVar(value=str(self.config_data.get("udp_port", 2239)))
         ttk.Entry(body, textvariable=udp_port, width=10).grid(row=20, column=0, sticky="w")
+        auto_updates = tk.BooleanVar(value=self.config_data.get("check_updates", True))
+        ttk.Checkbutton(body, text="Check GitHub for updates when QSO Watch starts", variable=auto_updates).grid(row=21, column=0, sticky="w", pady=(6, 0))
 
         def save_only() -> bool:
             grid = home_grid.get().strip().upper()
@@ -707,7 +771,7 @@ class AwardWatch(tk.Tk):
             except ValueError:
                 result.set("UDP port must be between 1 and 65535.")
                 return False
-            self.config_data.update(home_grid=grid, adif_path=adif_path.get().strip() or "qrz-logbook-sync.adi", udp_port=port)
+            self.config_data.update(home_grid=grid, adif_path=adif_path.get().strip() or "qrz-logbook-sync.adi", udp_port=port, check_updates=auto_updates.get())
             CONFIG_PATH.write_text(json.dumps(self.config_data, indent=2) + "\n", encoding="utf-8")
             result.set("Settings saved. Restart to apply a new log path or UDP port.")
             if key.get().strip():
@@ -753,7 +817,7 @@ class AwardWatch(tk.Tk):
             self.sync_lotw(result)
 
         buttons = ttk.Frame(body)
-        buttons.grid(row=21, column=0, sticky="e", pady=(10, 0))
+        buttons.grid(row=22, column=0, sticky="e", pady=(10, 0))
         ttk.Button(buttons, text="Save", command=save_only).pack(side="left", padx=(0, 6))
         ttk.Button(buttons, text="Save & Sync Logbook", command=save_and_sync).pack(side="left", padx=(0, 6))
         ttk.Button(buttons, text="Sync LoTW", command=sync_lotw).pack(side="left", padx=(0, 6))
@@ -921,6 +985,22 @@ class AwardWatch(tk.Tk):
             except queue.Empty:
                 break
             if isinstance(item, tuple):
+                if item[0] == "update-check":
+                    self.complete_update_check(item[1], item[2], item[3])
+                    continue
+                if item[0] == "update-download":
+                    self.update_in_progress = False
+                    if item[2]:
+                        self.update_message.set("Update download failed")
+                        messagebox.showerror("QSO Watch update", f"Could not download or verify the installer:\n{item[2]}", parent=self)
+                    else:
+                        self.update_message.set("Update downloaded and checksum verified")
+                        if messagebox.askyesno("QSO Watch update", "The installer was downloaded and its checksum verified. It is not digitally signed.\n\nRun it now? Close QSO Watch if the installer asks. Your settings, credentials, and logs are kept separately.", parent=self):
+                            try:
+                                os.startfile(str(item[1]))
+                            except OSError as exc:
+                                messagebox.showerror("QSO Watch update", f"Could not start the installer:\n{exc}", parent=self)
+                    continue
                 if item[0] == "udp-error":
                     self.status.set(item[1])
                     self.alert.set(item[1])

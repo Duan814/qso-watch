@@ -12,6 +12,12 @@ Download `QSO-Watch-Setup.exe` from Releases and run it as your Windows user. Ch
 
 The installer is unsigned, so Windows may report an unknown publisher. Check the release checksum and download source. The program stores settings per Windows user; installing or updating does not transfer another user's data.
 
+## Check for updates
+
+Starting with version 0.1.1, QSO Watch checks its public GitHub Releases page at startup. To turn this off, clear **Check GitHub for updates when QSO Watch starts** in Settings and click **Save**. You can always choose **Check for updates** at the bottom of the main window. If a newer release is found, select **Update available** to choose whether to download it. QSO Watch verifies its size and SHA-256 digest using GitHub's release metadata, then asks before launching the installer. This detects a corrupted download but is not a digital signature; the installer is currently unsigned. Follow the installer prompts and close QSO Watch if asked.
+
+Updates use the same installation and keep `%LOCALAPPDATA%\QSO Watch`, including saved settings, encrypted credentials, downloaded logs, and the callsign cache. Keep your own backups of important logs. If you installed version 0.1.0, download and run the 0.1.1 installer from GitHub once to get the update checker.
+
 ## Connect WSJT-X
 
 QSO Watch defaults to UDP port **2239** on `127.0.0.1`. In WSJT-X open **File → Settings → Reporting**, enable UDP reporting and use server `127.0.0.1`, port `2239`, when no other program needs the same feed. Restart QSO Watch after changing its listening port. Start WSJT-X and confirm live decodes appear in **Live Watch**.
@@ -47,7 +53,7 @@ Click **CQ Zone Map**. Orange numbered areas indicate zones without a worked con
 
 ## Privacy and local files
 
-`%LOCALAPPDATA%\QSO Watch` contains the configuration, encrypted account data, downloaded logs, and lookup cache. Windows DPAPI ties protected credentials to the current Windows user; it does not protect them from a program running as that user. Do not share this directory or export it to a public repository. The app contacts QRZ for lookups and QRZ log sync, LoTW for a requested sync, and flagcdn.com for a flag image; offline lookups can still search your local logs. Your home grid remains local; the lookup sends the requested callsign to QRZ and the country code to the flag provider. The installer does not include any user's saved credentials or logs.
+`%LOCALAPPDATA%\QSO Watch` contains the configuration, encrypted account data, downloaded logs, and lookup cache. Windows DPAPI ties protected credentials to the current Windows user; it does not protect them from a program running as that user. Do not share this directory or export it to a public repository. The app contacts QRZ for lookups and QRZ log sync, LoTW for a requested sync, and flagcdn.com for a flag image; offline lookups can still search your local logs. By default, startup update checks contact GitHub, which receives the usual network information such as your IP address; no credentials, logs, or station details are sent. Disable this in Settings if desired. Your home grid remains local; the lookup sends the requested callsign to QRZ and the country code to the flag provider. The installer does not include any user's saved credentials or logs.
 
 ## Troubleshooting
 

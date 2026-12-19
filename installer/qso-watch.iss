@@ -1,5 +1,5 @@
 ﻿#define AppName "QSO Watch"
-#define AppVersion "0.1.0"
+#define AppVersion "0.1.1"
 [Setup]
 AppId={{A5C299B7-1DAB-4D1E-A029-8B0EC1C5A21D}
 AppName={#AppName}
