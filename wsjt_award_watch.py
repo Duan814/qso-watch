@@ -24,7 +24,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, scrolledtext
 
 from qso_paths import DATA_DIR, RESOURCE_DIR
 from qso_update import VERSION, check_latest, download_installer
@@ -446,6 +446,15 @@ class AwardWatch(tk.Tk):
         title_bar = tk.Frame(self, bg="#1f2933")
         title_bar.pack(fill="x")
         tk.Label(title_bar, textvariable=self.status, anchor="w", fg="#d9e2ec", bg="#1f2933", padx=10, pady=8).pack(side="left", fill="x", expand=True)
+        help_button = ttk.Menubutton(title_bar, text="Help")
+        help_menu = tk.Menu(help_button, tearoff=False)
+        help_menu.add_command(label="Release Notes", command=lambda: self.open_help_document("Release Notes", "RELEASE-NOTES.md"))
+        help_menu.add_command(label="User Guide", command=lambda: self.open_help_document("User Guide", "USER-GUIDE.md"))
+        help_menu.add_command(label="Check for updates", command=self.check_for_updates)
+        help_menu.add_separator()
+        help_menu.add_command(label="About", command=self.open_about)
+        help_button.configure(menu=help_menu)
+        help_button.pack(side="right", padx=(0, 8), pady=5)
         ttk.Button(title_bar, text="Settings", command=self.open_settings).pack(side="right", padx=(0, 8), pady=5)
         ttk.Button(title_bar, text="Sync LoTW", command=self.sync_lotw_from_main).pack(side="right", padx=(0, 6), pady=5)
         ttk.Button(title_bar, text="LoTW", command=self.open_lotw).pack(side="right", padx=(0, 6), pady=5)
@@ -488,6 +497,47 @@ class AwardWatch(tk.Tk):
             self.after(700, self.open_settings)
         if self.config_data.get("check_updates", True):
             self.after(4000, lambda: self.check_for_updates(manual=False) if self.config_data.get("check_updates", True) else None)
+
+    def open_help_document(self, title: str, filename: str) -> None:
+        """Show the installed guide or release notes without an internet connection."""
+        try:
+            text = (RESOURCE_DIR / "docs" / filename).read_text(encoding="utf-8-sig")
+        except OSError as exc:
+            messagebox.showerror(title, f"Could not open the document:\n{exc}", parent=self)
+            return
+        dialog = tk.Toplevel(self)
+        dialog.title(f"QSO Watch — {title}")
+        dialog.geometry("780x600")
+        dialog.minsize(500, 350)
+        dialog.transient(self)
+        dialog.attributes("-topmost", True)
+        body = scrolledtext.ScrolledText(dialog, wrap="word", font=("Segoe UI", 10), padx=12, pady=10)
+        body.pack(fill="both", expand=True, padx=8, pady=8)
+        body.insert("1.0", text)
+        body.configure(state="disabled")
+        ttk.Button(dialog, text="Close", command=dialog.destroy).pack(pady=(0, 8))
+
+    def open_about(self) -> None:
+        """Display app identity, version, author, and the QSO Watch logo."""
+        dialog = tk.Toplevel(self)
+        dialog.title("About QSO Watch")
+        dialog.transient(self)
+        dialog.attributes("-topmost", True)
+        dialog.resizable(False, False)
+        body = ttk.Frame(dialog, padding=22)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, text=f"QSO Watch v{VERSION}", font=("Segoe UI", 16, "bold")).pack(pady=(0, 7))
+        ttk.Label(body, text="Amateur radio contact lookup, maps, and award progress", wraplength=420, justify="center").pack(pady=(0, 10))
+        try:
+            original = tk.PhotoImage(master=dialog, file=str(RESOURCE_DIR / "waw-icon.png"))
+            divisor = max(1, (max(original.width(), original.height()) + 159) // 160)
+            dialog.logo_image = original.subsample(divisor, divisor)
+            ttk.Label(body, image=dialog.logo_image).pack(pady=(0, 10))
+        except tk.TclError:
+            pass
+        ttk.Label(body, text="© 2026 By Duan Tomlinson\nduan.tomlinson@googlemail.com", justify="center", font=("Segoe UI", 10, "bold")).pack(pady=(0, 8))
+        ttk.Label(body, text="Licensed under the GNU General Public License, version 3.", wraplength=420, justify="center").pack(pady=(0, 12))
+        ttk.Button(body, text="Close", command=dialog.destroy).pack()
 
     def check_for_updates(self, manual: bool = True) -> None:
         """Check the official public GitHub release without blocking the GUI."""

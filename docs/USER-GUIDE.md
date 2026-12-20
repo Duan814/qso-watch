@@ -14,9 +14,13 @@ The installer is unsigned, so Windows may report an unknown publisher. Check the
 
 ## Check for updates
 
-Starting with version 0.1.1, QSO Watch checks its public GitHub Releases page at startup. To turn this off, clear **Check GitHub for updates when QSO Watch starts** in Settings and click **Save**. You can always choose **Check for updates** at the bottom of the main window. If a newer release is found, select **Update available** to choose whether to download it. QSO Watch verifies its size and SHA-256 digest using GitHub's release metadata, then asks before launching the installer. This detects a corrupted download but is not a digital signature; the installer is currently unsigned. Follow the installer prompts and close QSO Watch if asked.
+Starting with version 0.1.1, QSO Watch checks its public GitHub Releases page at startup. To turn this off, clear **Check GitHub for updates when QSO Watch starts** in Settings and click **Save**. You can choose **Help → Check for updates** or use the button at the bottom of the main window. If a newer release is found, select **Update available** to choose whether to download it. QSO Watch verifies its size and SHA-256 digest using GitHub's release metadata, then asks before launching the installer. This detects a corrupted download but is not a digital signature; the installer is currently unsigned. Follow the installer prompts and close QSO Watch if asked.
 
 Updates use the same installation and keep `%LOCALAPPDATA%\QSO Watch`, including saved settings, encrypted credentials, downloaded logs, and the callsign cache. Keep your own backups of important logs. If you installed version 0.1.0, download and run the 0.1.1 installer from GitHub once to get the update checker.
+
+## Help menu
+
+Use **Help** beside Settings to open the offline release notes or user guide, check for updates, or view the About window with the app version and author information.
 
 ## Connect WSJT-X
 

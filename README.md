@@ -20,6 +20,7 @@ The release is not digitally signed. Windows may identify the publisher as unkno
 - Worked CQ-zone map updated from local logs, including cautiously estimated zones from eligible grid squares.
 - Optional QRZ Logbook and LoTW synchronization; credentials use Windows DPAPI for the current Windows account.
 - GitHub release checks and an optional verified installer download; upgrades retain per-user data.
+- Help menu with offline release notes, a user guide, update checks, and application information.
 
 See [the full user guide](docs/USER-GUIDE.md) for setup, operation, limitations, troubleshooting, data storage, and uninstall instructions. [Build instructions](docs/BUILDING.md) explain how to reproduce the Windows installer.
 

@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-VERSION = '0.1.1'
+VERSION = '0.1.2'
 REPOSITORY = 'Duan814/qso-watch'
 API_URL = 'https://api.github.com/repos/' + REPOSITORY + '/releases/latest'
 ASSET_NAME = 'QSO-Watch-Setup.exe'

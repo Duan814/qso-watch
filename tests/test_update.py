@@ -14,7 +14,7 @@ class Response(io.BytesIO):
     def geturl(self): return self.url
 
 class UpdateTests(unittest.TestCase):
-    def release(self, version='v0.1.2', data=b'example installer'):
+    def release(self, version='v0.1.3', data=b'example installer'):
         return {'tag_name': version, 'draft':False, 'prerelease':False, 'assets':[{
             'name':update.ASSET_NAME,'state':'uploaded','size':len(data),
             'digest':'sha256:'+hashlib.sha256(data).hexdigest(),
@@ -24,7 +24,7 @@ class UpdateTests(unittest.TestCase):
         payload=json.dumps(self.release()).encode()
         with patch.object(update,'urlopen',return_value=Response(payload)):
             result=update.check_latest()
-        self.assertEqual(result['version'],'0.1.2')
+        self.assertEqual(result['version'],'0.1.3')
         self.assertEqual(update.version_tuple('v1.2.3'),(1,2,3))
         with self.assertRaises(ValueError):update.version_tuple('1.2.3-beta')
 
@@ -36,9 +36,9 @@ class UpdateTests(unittest.TestCase):
             with self.assertRaises(ValueError):update.check_latest()
 
     def test_download_verification_and_cleanup(self):
-        data=b'example installer';release={'version':'0.1.2','url':'https://github.com/example', 'size':len(data),'sha256':hashlib.sha256(data).hexdigest()}
+        data=b'example installer';release={'version':'0.1.3','url':'https://github.com/example', 'size':len(data),'sha256':hashlib.sha256(data).hexdigest()}
         root=Path(os.environ['QSO_WATCH_DATA_DIR'])/'update-test';root.mkdir(parents=True,exist_ok=True)
-        target=root/'QSO-Watch-Setup-0.1.2.exe'
+        target=root/'QSO-Watch-Setup-0.1.3.exe'
         try:
             with patch.object(update,'urlopen',return_value=Response(data)):
                 self.assertEqual(update.download_installer(release,root).read_bytes(),data)

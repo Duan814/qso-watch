@@ -6,7 +6,7 @@ These instructions are for maintainers. Build a 64-bit release on Windows 10/11 
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install pyinstaller==6.17.0
-python -m PyInstaller --noconfirm --clean --windowed --onedir --name QSO-Watch --icon waw-icon.ico --add-data "cqzones.geojson;." --add-data "cq-map-land.geojson;." --add-data "dxcc.json;." wsjt_award_watch.py
+python -m PyInstaller --noconfirm --clean --windowed --onedir --name QSO-Watch --icon waw-icon.ico --add-data "cqzones.geojson;." --add-data "cq-map-land.geojson;." --add-data "dxcc.json;." --add-data "waw-icon.png;." --add-data "docs\USER-GUIDE.md;docs" --add-data "docs\RELEASE-NOTES.md;docs" wsjt_award_watch.py
 & "C:\Program Files\Inno Setup 7\ISCC.exe" installer\qso-watch.iss
 Get-FileHash release\QSO-Watch-Setup.exe -Algorithm SHA256
 ```

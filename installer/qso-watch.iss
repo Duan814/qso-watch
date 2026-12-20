@@ -1,5 +1,5 @@
 ﻿#define AppName "QSO Watch"
-#define AppVersion "0.1.1"
+#define AppVersion "0.1.2"
 [Setup]
 AppId={{A5C299B7-1DAB-4D1E-A029-8B0EC1C5A21D}
 AppName={#AppName}
@@ -28,6 +28,7 @@ Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD-PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\USER-GUIDE.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\RELEASE-NOTES.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs
 [Icons]
 Name: "{group}\QSO Watch"; Filename: "{app}\QSO-Watch.exe"
