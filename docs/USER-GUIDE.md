@@ -49,7 +49,7 @@ Open **Callsign Lookup** and enter a complete callsign; press Enter or click **L
 
 The tab searches the selected ADIF, downloaded QRZ/LoTW files, and the default WSJT-X log. Matches are exact, including portable suffixes. Overlapping entries with the same date, minute, band, and mode are deduplicated. No match means no match was found in the accessible local files, not that a QSO never happened. The table displays up to 100 matching entries.
 
-QRZ may provide the name, listed address, grid, and CQ zone. Some fields may be unavailable. A grid-derived zone is explicitly marked as estimated. The flag corresponds to the listed country when recognized and requires internet access. Distance is approximate great-circle distance in miles, using the configured home grid center; if no home grid is set it uses the most recent station coordinates available in your local logs. The far end uses QRZ's listed location, or a logged location when QRZ is unavailable. A portable station may be elsewhere.
+QRZ may provide the name, listed address, grid, and CQ zone. Some fields may be unavailable. A grid-derived zone is explicitly marked as estimated. The flag is based on the callsign's reported DXCC entity when available; otherwise it uses the listed country when recognized. Flag images require internet access. The flag and listed mailing address can differ, and a portable station may be elsewhere. Distance is approximate great-circle distance in miles, using the configured home grid center; if no home grid is set it uses the most recent station coordinates available in your local logs. The far end uses QRZ's listed location, or a logged location when QRZ is unavailable.
 
 ## CQ Zone Map
 

@@ -1,4 +1,9 @@
-﻿# QSO Watch release notes
+# QSO Watch release notes
+
+## Version 0.1.3
+
+- Fixed flag selection to prefer the station's DXCC entity rather than QRZ's mailing-address country code.
+- Clarified how flags and listed addresses are determined.
 
 ## Version 0.1.2
 

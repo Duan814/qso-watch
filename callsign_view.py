@@ -141,16 +141,21 @@ def qrz_lookup(call, username, password):
 
 def country_code(country, entity_code=""):
     name = country.strip().upper()
-    if name in EXTRA_COUNTRY_CODES:
-        return EXTRA_COUNTRY_CODES[name]
     try:
         countries = json.loads((HERE/'dxcc.json').read_text(encoding='utf-8'))['dxcc']
         if str(entity_code).isdigit():
             code = next((c.get('countryCode','') for c in countries if str(c.get('entityCode')) == str(int(entity_code))), '')
             if code: return code.upper()
+        if name in EXTRA_COUNTRY_CODES:
+            return EXTRA_COUNTRY_CODES[name]
         return next((c.get('countryCode','').upper() for c in countries if c.get('name','').upper() == name), '')
     except (OSError, ValueError, KeyError):
-        return ''
+        return EXTRA_COUNTRY_CODES.get(name, '')
+
+
+def qrz_flag_code(data):
+    """Use the callsign's DXCC, not QRZ's mailing-address country code."""
+    return country_code(data.get('country', ''), data.get('dxcc', ''))
 
 
 
@@ -201,7 +206,7 @@ class CallsignView(ttk.Frame):
         for key, label, width in [('date','Date (UTC)',100),('time','Time (UTC)',90),('band','Band',80),('mode','Mode',85),('grid','Grid',90),('zone','CQ zone',80)]:
             self.table.heading(key, text=label); self.table.column(key, width=width, anchor='w')
         self.table.pack(fill='both', expand=True)
-        ttk.Label(self, text='QRZ location is the listed address; a portable station may be elsewhere.', wraplength=850).pack(anchor='w', pady=(6,0))
+        ttk.Label(self, text='Flag uses DXCC when available; QRZ location is the listed address. A portable station may be elsewhere.', wraplength=850).pack(anchor='w', pady=(6,0))
         self.after(150, self.poll)
 
     def lookup(self):
@@ -265,7 +270,7 @@ class CallsignView(ttk.Frame):
                 except (OSError, ValueError, KeyError):
                     pass
             self.results.put((sequence, 'qrz', (data, origin)))
-            code = country_code(data.get('country',''), data.get('ccode',''))
+            code = qrz_flag_code(data)
             if code:
                 try:
                     flag = fetch_flag(code)

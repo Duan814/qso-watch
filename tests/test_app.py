@@ -5,10 +5,17 @@ import unittest
 
 os.environ.setdefault('QSO_WATCH_DATA_DIR', str(Path(__file__).resolve().parent.parent / 'build' / 'test-data'))
 import wsjt_award_watch as app
-from callsign_view import distance_miles, station_coordinates, find_contacts
+from callsign_view import country_code, qrz_flag_code, distance_miles, station_coordinates, find_contacts
 from cq_zone_map import ZoneTracker
 
 class ApplicationTests(unittest.TestCase):
+    def test_flag_uses_operating_dxcc_not_mailing_code(self):
+        self.assertEqual(qrz_flag_code({'country': 'Belize', 'dxcc': '66', 'ccode': '32'}), 'BZ')
+        self.assertEqual(qrz_flag_code({'country': 'United States', 'dxcc': '66', 'ccode': '291'}), 'BZ')
+        self.assertEqual(qrz_flag_code({'country': 'Belize', 'ccode': '32'}), 'BZ')
+        self.assertEqual(country_code('United States', '66'), 'BZ')
+        self.assertEqual(country_code('United States', 'not-a-number'), 'US')
+
     def test_status_message_and_cleared_contact(self):
         def field(value):
             data = value.encode('utf8')
